@@ -8,7 +8,7 @@ crash.log
 override.tf
 override.tf.json
 *.tfplan
-CLAUDE.local.md
+
 # Secrets and local config
 .env
 .env.*
@@ -16,6 +16,7 @@ CLAUDE.local.md
 *.key
 .aws/
 .claude/settings.local.json
+CLAUDE.local.md
 
 # Python / node
 __pycache__/
