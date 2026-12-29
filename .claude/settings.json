@@ -29,7 +29,7 @@
       "Bash(aws configure:*)",
       "Read(./.env)",
       "Read(./**/*.tfvars)",
-      "Read(~/.aws/**)"
+      "Read(~/.aws/**)",
       "Bash(git push:*)",
       "Read(~/.ssh/**)"
     ]
