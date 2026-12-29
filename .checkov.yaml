@@ -1,0 +1,5 @@
+# Add skips here ONLY after triage, each with a written justification, e.g.:
+# skip-check:
+#   - CKV_AWS_144   # no cross-region replication for a personal state bucket
+framework:
+  - terraform

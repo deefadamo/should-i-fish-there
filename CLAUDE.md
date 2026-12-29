@@ -88,3 +88,14 @@ docs/           threat model, risk assessment, decisions (ADRs)
 - All CI checks green; no new unsuppressed findings
 - Docs updated (README, ADR, threat model if the attack surface changed)
 - Teardown still works (`terraform destroy` path is documented and tested in dev)
+
+## Account facts and constraints
+
+- Workload account: "New Project" (<account id>), ap-southeast-2. The management account and Identity Delegated Admin account are off limits.
+- An org SCP allows only ap-southeast-2, us-east-1 and us-west-2. In us-east-1 only these services work: IAM, STS, ACM, CloudFront, WAF/WAFv2, Route 53, CloudWatch Logs, KMS, Budgets. Use us-east-1 ONLY for the CloudFront certificate and WAF web ACL (provider alias). No Lambda@Edge (use CloudFront Functions).
+- Never set role path to /managed/ (an SCP blocks changes to it).
+- Roles created by the deploy role must be named should-i-fish-there-app-* and carry the permissions boundary should-i-fish-there-boundary.
+- Bootstrap (bootstrap/) is already applied. Do not modify it without asking me. State bucket: should-i-fish-there-tfstate-<account-id>. CI roles: should-i-fish-there-gha-plan (pull_request) and should-i-fish-there-gha-deploy (environment: prod).
+- infra/ uses backend "s3" with key app/terraform.tfstate, bucket passed via -backend-config.
+- The repo is PUBLIC: no account IDs in code, no secrets, no secret values in plan output or logs.
+- Do not run commands that need AWS credentials. Ask me to run plan/apply and paste the output.
