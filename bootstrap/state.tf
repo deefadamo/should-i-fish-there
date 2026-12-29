@@ -3,10 +3,14 @@ data "aws_caller_identity" "current" {}
 locals {
   account_id   = data.aws_caller_identity.current.account_id
   state_bucket = "${var.project}-tfstate-${local.account_id}"
-  repo_sub     = "repo:${var.github_owner}/${var.github_repo}"
+  repo_sub     = "repo:${var.github_owner}@${var.github_owner_id}/${var.github_repo}@${var.github_repo_id}"
 }
 
 resource "aws_s3_bucket" "state" {
+  #checkov:skip=CKV_AWS_18:Accepted for now, revisit access logging with CloudTrail setup
+  #checkov:skip=CKV_AWS_145:SSE-S3 is sufficient for a single-owner state bucket
+  #checkov:skip=CKV_AWS_144:Versioning is sufficient, no cross-region recovery requirement
+  #checkov:skip=CKV2_AWS_62:No consumer for bucket event notifications
   bucket = local.state_bucket
 
   lifecycle {
