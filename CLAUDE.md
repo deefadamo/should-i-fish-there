@@ -91,7 +91,7 @@ docs/           threat model, risk assessment, decisions (ADRs)
 
 ## Account facts and constraints
 
-- Workload account: "New Project" (<account id>), ap-southeast-2. The management account and Identity Delegated Admin account are off limits.
+- Workload account: "New Project" (<account-id>), ap-southeast-2. The management account and Identity Delegated Admin account are off limits.
 - An org SCP allows only ap-southeast-2, us-east-1 and us-west-2. In us-east-1 only these services work: IAM, STS, ACM, CloudFront, WAF/WAFv2, Route 53, CloudWatch Logs, KMS, Budgets. Use us-east-1 ONLY for the CloudFront certificate and WAF web ACL (provider alias). No Lambda@Edge (use CloudFront Functions).
 - Never set role path to /managed/ (an SCP blocks changes to it).
 - Roles created by the deploy role must be named should-i-fish-there-app-* and carry the permissions boundary should-i-fish-there-boundary.
