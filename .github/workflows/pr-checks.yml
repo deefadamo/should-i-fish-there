@@ -91,7 +91,7 @@ jobs:
       contents: read
       id-token: write # needed to request the OIDC token for the plan role
     env:
-      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+      TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -103,9 +103,10 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
         with:
-          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
           role-session-name: gha-plan-${{ github.run_id }}
+          mask-aws-account-id: true # plan output below is public
 
       # infra/ must declare:  backend "s3" { key = "app/terraform.tfstate"  region = "ap-southeast-2"  encrypt = true  use_lockfile = true }
       - name: terraform init
