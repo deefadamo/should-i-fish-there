@@ -30,6 +30,8 @@
       "Read(./.env)",
       "Read(./**/*.tfvars)",
       "Read(~/.aws/**)"
+      "Bash(git push:*)",
+      "Read(~/.ssh/**)"
     ]
   }
 }
