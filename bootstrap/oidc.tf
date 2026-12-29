@@ -33,9 +33,43 @@ resource "aws_iam_role" "plan" {
   max_session_duration = 3600
 }
 
-resource "aws_iam_role_policy_attachment" "plan_readonly" {
-  role       = aws_iam_role.plan.name
-  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
+# Configuration reads only, for the resource types infra/ manages. Extend per
+# stage. No object, item, secret value or function code reads.
+data "aws_iam_policy_document" "plan_config" {
+  #checkov:skip=CKV_AWS_356:Read-only CloudFront and WAF config, list calls need a wildcard
+  statement {
+    sid = "SiteBucketConfig"
+    actions = [
+      "s3:GetAccelerateConfiguration",
+      "s3:GetBucket*",
+      "s3:GetEncryptionConfiguration",
+      "s3:GetLifecycleConfiguration",
+      "s3:GetReplicationConfiguration",
+      "s3:ListBucket",
+      "s3:ListTagsForResource",
+    ]
+    resources = ["arn:aws:s3:::${var.project}-site-*"]
+  }
+  statement {
+    sid = "EdgeConfig"
+    actions = [
+      "cloudfront:Describe*",
+      "cloudfront:Get*",
+      "cloudfront:List*",
+      "wafv2:DescribeManagedRuleGroup",
+      "wafv2:GetLoggingConfiguration",
+      "wafv2:GetWebACL",
+      "wafv2:ListTagsForResource",
+      "wafv2:ListWebACLs",
+    ]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "plan_config" {
+  name   = "config-read"
+  role   = aws_iam_role.plan.id
+  policy = data.aws_iam_policy_document.plan_config.json
 }
 
 data "aws_iam_policy_document" "plan_state" {
@@ -47,13 +81,13 @@ data "aws_iam_policy_document" "plan_state" {
   statement {
     sid       = "ReadState"
     actions   = ["s3:GetObject"]
-    resources = ["${aws_s3_bucket.state.arn}/*"]
+    resources = ["${aws_s3_bucket.state.arn}/app/*"]
   }
   # Native S3 locking writes a <key>.tflock object, so plan needs to write it.
   statement {
     sid       = "LockfileOnly"
     actions   = ["s3:PutObject", "s3:DeleteObject"]
-    resources = ["${aws_s3_bucket.state.arn}/*.tflock"]
+    resources = ["${aws_s3_bucket.state.arn}/app/*.tflock"]
   }
 }
 
@@ -119,6 +153,9 @@ resource "aws_iam_policy" "boundary" {
 }
 
 data "aws_iam_policy_document" "deploy" {
+  #checkov:skip=CKV_AWS_109:CloudFront and WAF wildcard, tighten after first deploy
+  #checkov:skip=CKV_AWS_111:CloudFront and WAF wildcard, tighten after first deploy
+  #checkov:skip=CKV_AWS_356:CloudFront and WAF wildcard, tighten after first deploy
   statement {
     sid       = "ListState"
     actions   = ["s3:ListBucket"]
@@ -167,13 +204,10 @@ data "aws_iam_policy_document" "deploy" {
   # TODO after first successful deploy: replace with exact actions using
   # IAM Access Analyzer policy generation from CloudTrail.
   statement {
-    sid = "EdgeAndDnsServices"
+    sid = "EdgeServices"
     actions = [
       "cloudfront:*",
       "wafv2:*",
-      "route53:*",
-      "acm:*",
-      "apigateway:*",
     ]
     resources = ["*"]
   }

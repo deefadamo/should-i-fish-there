@@ -69,21 +69,22 @@ jobs:
       - name: tflint
         run: tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl" --format compact
 
-      # TODO: first run is non-blocking so we can triage findings once.
-      # After triage, set soft_fail: false and add justified skips to .checkov.yaml.
+      # Blocking. Skips go inline on the resource, with a reason.
       - uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12.3150.0
         with:
           directory: .
           framework: terraform
-          soft_fail: true
+          soft_fail: false
           quiet: true
 
   terraform-plan:
     needs: terraform-static
     # Only for PRs from this repo (fork PRs get no OIDC token) and once infra/ exists.
+    # Not for Dependabot: plan executes the updated provider with the plan role.
     if: >-
       needs.terraform-static.outputs.has_infra == 'true' &&
-      github.event.pull_request.head.repo.full_name == github.repository
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
