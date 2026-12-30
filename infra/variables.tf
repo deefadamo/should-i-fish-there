@@ -27,3 +27,9 @@ variable "waf_rate_limit" {
   type        = number
   default     = 1000
 }
+
+variable "domain_name" {
+  description = "Apex domain of the site."
+  type        = string
+  default     = "shouldifishthere.au"
+}
