@@ -11,7 +11,7 @@ The owner is an experienced DevSecOps engineer (Terraform, GitLab CI, Vault, Doc
 ## Hard rules (never break these)
 
 1. **Never run `terraform apply`, `terraform destroy`, or any command that creates, changes, or deletes AWS resources.** Run `terraform fmt`, `validate`, and `plan` only, and show me the plan. I apply.
-2. **Never create, print, store, or commit credentials.** No IAM user access keys, no secrets in code, `.tfvars`, workflow files, logs, or examples. Use IAM Identity Center locally and GitHub OIDC in CI. API keys live in AWS Secrets Manager (runtime) or GitHub environment secrets (CI only).
+2. **Never create, print, store, or commit credentials.** No IAM user access keys, no secrets in code, `.tfvars`, workflow files, logs, or examples. Use `aws login` locally (run by me only) and GitHub OIDC in CI. API keys live in AWS Secrets Manager (runtime) or GitHub environment secrets (CI only).
 3. **Never use `*` for IAM actions or resources** unless I explicitly approve it with a written reason in a code comment. Start from least privilege and widen only when an error proves it is needed.
 4. **Never make an S3 bucket public**, open a security group to `0.0.0.0/0` (other than CloudFront-fronted HTTPS), or disable encryption, logging, or versioning to make something work.
 5. **Never auto-merge, force-push to `main`, or push directly to `main`.** Work on a branch and open a PR.
@@ -25,7 +25,7 @@ If a task seems to require breaking a rule above, stop and ask.
 - AWS region: `ap-southeast-2` (Sydney). CloudFront ACM certificates must be in `us-east-1`.
 - Terraform >= 1.10, S3 backend with native locking (`use_lockfile = true`), no DynamoDB lock table.
 - Local shell: WSL2 Fedora. Repo lives in the WSL filesystem.
-- AWS auth locally: `aws sso login --profile <profile>`. Do not suggest static keys.
+- AWS auth locally: `aws login --profile fish`, run by me only. Do not suggest static keys.
 - CI: GitHub Actions, GitHub-hosted runners, OIDC to an IAM role scoped to this repo and branch/environment.
 
 ## Architecture (target)
@@ -92,7 +92,7 @@ docs/           threat model, risk assessment, decisions (ADRs)
 ## Account facts and constraints
 
 - Workload account: "New Project" (<account-id>), ap-southeast-2. The management account and Identity Delegated Admin account are off limits.
-- An org SCP allows only ap-southeast-2, us-east-1 and us-west-2. In us-east-1 only these services work: IAM, STS, ACM, CloudFront, WAF/WAFv2, Route 53, CloudWatch Logs, KMS, Budgets. Use us-east-1 ONLY for the CloudFront certificate and WAF web ACL (provider alias). No Lambda@Edge (use CloudFront Functions).
+- An org SCP allows only ap-southeast-2, us-east-1 and us-west-2. In us-east-1 a fixed allowlist applies, including: IAM, STS, ACM, CloudFront, WAF/WAFv2, Route 53, CloudWatch Logs, KMS, Budgets, Pricing Plan Manager. This list is partial; ask me before assuming a service is blocked. Use us-east-1 ONLY for the CloudFront certificate and WAF web ACL (provider alias). No Lambda@Edge (use CloudFront Functions).
 - Never set role path to /managed/ (an SCP blocks changes to it).
 - Roles created by the deploy role must be named should-i-fish-there-app-* and carry the permissions boundary should-i-fish-there-boundary.
 - Bootstrap (bootstrap/) is already applied. Do not modify it without asking me. State bucket: should-i-fish-there-tfstate-<account-id>. CI roles: should-i-fish-there-gha-plan (pull_request) and should-i-fish-there-gha-deploy (environment: prod).
