@@ -3,7 +3,6 @@
     "allow": [
       "Bash(terraform fmt:*)",
       "Bash(terraform validate:*)",
-      "Bash(terraform plan:*)",
       "Bash(terraform init:*)",
       "Bash(tflint:*)",
       "Bash(checkov:*)",
@@ -13,11 +12,11 @@
       "Bash(git log:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
-      "Bash(aws sts get-caller-identity:*)",
       "Bash(pytest:*)",
       "Bash(ruff:*)"
     ],
     "deny": [
+      "Bash(terraform plan:*)",
       "Bash(terraform apply:*)",
       "Bash(terraform destroy:*)",
       "Bash(terraform import:*)",
@@ -25,8 +24,7 @@
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
       "Bash(rm -rf:*)",
-      "Bash(aws iam:*)",
-      "Bash(aws configure:*)",
+      "Bash(aws:*)",
       "Read(./.env)",
       "Read(./**/*.tfvars)",
       "Read(~/.aws/**)",
