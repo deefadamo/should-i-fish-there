@@ -3,6 +3,11 @@ output "distribution_domain_name" {
   value       = aws_cloudfront_distribution.site.domain_name
 }
 
+output "distribution_hosted_zone_id" {
+  description = "Route 53 zone ID of CloudFront, for alias records."
+  value       = aws_cloudfront_distribution.site.hosted_zone_id
+}
+
 output "distribution_id" {
   description = "CloudFront distribution ID."
   value       = aws_cloudfront_distribution.site.id

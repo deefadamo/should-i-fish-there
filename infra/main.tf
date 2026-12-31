@@ -16,4 +16,8 @@ module "site" {
   name          = "${var.project}-${var.env}-site"
   bucket_prefix = "${var.project}-site-"
   web_acl_arn   = module.waf.web_acl_arn
+
+  domain_name     = var.domain_name
+  www_domain_name = local.www_domain
+  certificate_arn = aws_acm_certificate_validation.site.certificate_arn
 }

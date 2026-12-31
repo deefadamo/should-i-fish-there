@@ -15,7 +15,7 @@ provider "aws" {
   }
 }
 
-# Only for WAF: CLOUDFRONT-scope web ACLs must be created in us-east-1.
+# Only for the CloudFront web ACL and certificate, which must be in us-east-1.
 provider "aws" {
   alias  = "us_east_1"
   region = "us-east-1"

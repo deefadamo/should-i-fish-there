@@ -32,14 +32,23 @@ resource "aws_cloudfront_function" "csp" {
   code    = file("${path.module}/functions/csp.js")
 }
 
+resource "aws_cloudfront_function" "redirect" {
+  name    = "${var.name}-redirect"
+  comment = "Redirects www to the apex domain"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code = templatefile("${path.module}/functions/redirect.js", {
+    apex_domain = var.domain_name
+  })
+}
+
 resource "aws_cloudfront_distribution" "site" {
   #checkov:skip=CKV_AWS_86:Access logs are not included in the CloudFront Free plan, see ADR 0001
-  #checkov:skip=CKV_AWS_174:Default certificate cannot enforce TLS 1.2, accepted until custom domain
   #checkov:skip=CKV_AWS_310:Single static origin, failover not justified for a personal site
   #checkov:skip=CKV_AWS_374:Public site, no geographic restriction intended
-  #checkov:skip=CKV2_AWS_42:No custom domain yet, so no custom certificate
   #checkov:skip=CKV2_AWS_47:Log4j rules are attached via KnownBadInputs, the check also wants AnonymousIpList which blocks VPN users
   comment             = var.name
+  aliases             = [var.domain_name, var.www_domain_name]
   enabled             = true
   is_ipv6_enabled     = true
   http_version        = "http2and3"
@@ -65,6 +74,11 @@ resource "aws_cloudfront_distribution" "site" {
     response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security_headers.id
 
     function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.redirect.arn
+    }
+
+    function_association {
       event_type   = "viewer-response"
       function_arn = aws_cloudfront_function.csp.arn
     }
@@ -76,9 +90,9 @@ resource "aws_cloudfront_distribution" "site" {
     }
   }
 
-  # The default certificate cannot enforce a TLS 1.2 minimum. Accepted until
-  # there is a custom domain.
   viewer_certificate {
-    cloudfront_default_certificate = true
+    acm_certificate_arn      = var.certificate_arn
+    ssl_support_method       = "sni-only"
+    minimum_protocol_version = "TLSv1.2_2021"
   }
 }
