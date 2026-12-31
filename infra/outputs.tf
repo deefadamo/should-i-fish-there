@@ -1,7 +1,7 @@
 # No ARNs here: they contain the account ID, and plan output is public.
 
 output "site_domain" {
-  description = "Public hostname of the site."
+  description = "Default CloudFront hostname, a fallback for testing."
   value       = module.site.distribution_domain_name
 }
 

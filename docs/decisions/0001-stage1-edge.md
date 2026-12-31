@@ -31,7 +31,7 @@ To stay eligible, the design keeps to these limits:
 | No custom cache policy | AWS managed `CachingOptimized` |
 | 5 WAF rules, managed groups included | 4 rules, one spare |
 | 5 cache behaviours | 1 behaviour |
-| Resources not shared with other distributions | Own web ACL and function |
+| Resources not shared with other distributions | Own web ACL and functions |
 
 The managed headers policy has no Content-Security-Policy, so a CloudFront
 Function adds it on viewer response.
@@ -41,8 +41,9 @@ Function adds it on viewer response.
 - **No access logs and no WAF logs.** The Free plan does not include them.
   Investigation relies on CloudWatch metrics and WAF sampled requests, which
   cover only a sample of recent traffic. Revisit when the API or agent is added.
-- **No TLS 1.2 minimum.** The default CloudFront certificate cannot enforce
-  one. Accepted until there is a custom domain.
+- **No TLS 1.2 minimum.** Resolved by [ADR 0002](0002-custom-domain.md): the
+  custom domain enforces TLS 1.2. AWS does not document whether that minimum
+  also covers the `cloudfront.net` hostname, so treat that name as unconfirmed.
 - **No CSP on error responses.** CloudFront does not run viewer-response
   functions when the origin returns 400 or higher.
 - **Traffic above the allowance.** There are no overage charges, but AWS may
@@ -65,9 +66,13 @@ S3 permissions can still read and write the bucket.
 CloudFront refuses to delete a distribution, or remove its web ACL, while a plan
 is active. The order matters:
 
-1. Cancel the Free plan in the CloudFront console. Free plans end immediately.
-2. Empty the site bucket, including all object versions and delete markers.
+1. Detach the Route 53 hosted zone from the Free plan in the CloudFront console.
+   The zone cannot be deleted while it is attached.
+2. Cancel the Free plan in the same console. Free plans end immediately.
+3. Empty the site bucket, including all object versions and delete markers.
    `force_destroy` is off on purpose.
-3. Run `terraform destroy` in `infra/`.
+4. Remove the name server delegation at Porkbun, before the zone is deleted. See
+   [ADR 0002](0002-custom-domain.md).
+5. Run `terraform destroy` in `infra/`.
 
 This procedure has not been tested yet.

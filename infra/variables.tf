@@ -1,5 +1,5 @@
 variable "region" {
-  description = "Home region for everything except the CloudFront web ACL."
+  description = "Home region for everything except the CloudFront web ACL and certificate."
   type        = string
   default     = "ap-southeast-2"
 }
