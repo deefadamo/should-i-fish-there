@@ -13,3 +13,7 @@ output "deploy_role_arn" {
 output "boundary_policy_arn" {
   value = aws_iam_policy.boundary.arn
 }
+
+output "operator_role_arn" {
+  value = aws_iam_role.operator.arn
+}
