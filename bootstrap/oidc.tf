@@ -64,6 +64,24 @@ data "aws_iam_policy_document" "plan_config" {
     ]
     resources = ["*"]
   }
+  statement {
+    sid = "DnsConfig"
+    actions = [
+      "route53:GetDNSSEC",
+      "route53:GetHostedZone",
+      "route53:ListResourceRecordSets",
+      "route53:ListTagsForResource",
+    ]
+    resources = ["arn:aws:route53:::hostedzone/*"]
+  }
+  statement {
+    sid = "CertificateConfig"
+    actions = [
+      "acm:DescribeCertificate",
+      "acm:ListTagsForCertificate",
+    ]
+    resources = ["arn:aws:acm:us-east-1:${local.account_id}:certificate/*"]
+  }
 }
 
 resource "aws_iam_role_policy" "plan_config" {

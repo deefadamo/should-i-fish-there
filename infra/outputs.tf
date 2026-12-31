@@ -14,3 +14,8 @@ output "site_bucket" {
   description = "Bucket that holds the static files."
   value       = module.site.bucket_name
 }
+
+output "name_servers" {
+  description = "Name servers to set at the registrar."
+  value       = aws_route53_zone.site.name_servers
+}
